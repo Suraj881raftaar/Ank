@@ -51,7 +51,7 @@ export const COPY = {
   confessionHighlight: "I've fallen for you.",
   confessionQuestion: 'Would you like to be more than friends?',
   confessionSignature: '— Suraj',
-  closingNote: 'I wanted you to know how I feel.',
+  closingNote: 'With a little courage and full honesty.',
   closingSignature: 'Suraj.',
 } as const;
 
