@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "Reply": {
+      "title": "ProposalReply",
+      "description": "A one-way proposal response submitted from the animation page and readable exclusively by the verified owner inbox.",
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": "string",
+          "enum": ["yes", "talk"],
+          "description": "Whether she answered Yes or asked to talk in person."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional short reply note written by her."
+        },
+        "senderName": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional sender label, defaults to Ankita."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned creation timestamp validated against request.time."
+        }
+      },
+      "required": ["answer", "message", "senderName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/Reply" },
+      "description": "Write-only dropbox for proposal replies. Anyone with the link may create one valid reply; only the verified owner email may read, list, or delete replies."
+    }
+  }
+}

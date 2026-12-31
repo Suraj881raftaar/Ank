@@ -1,0 +1,6 @@
+{
+  "name": "For Ankita — A Love Letter in 56 Languages",
+  "description": "A portrait film and proposal written out of 5,220 words of I love you in 56 languages, rendered directly from love_letter_ascii.py.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
