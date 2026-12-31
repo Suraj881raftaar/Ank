@@ -81,14 +81,6 @@ export function ConfessionScene({ onReveal }: ConfessionSceneProps) {
           >
             {COPY.confessionQuestion}
           </p>
-
-          <p
-            className={`pt-2 font-sans text-xs sm:text-sm tracking-[0.22em] uppercase text-[#DFC08B]/85 transition-all duration-700 delay-700 ${
-              revealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-            }`}
-          >
-            {COPY.confessionSignature}
-          </p>
         </div>
       </div>
     </section>
