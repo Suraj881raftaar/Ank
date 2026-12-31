@@ -17,13 +17,6 @@ export function OpeningScene({ onBegin }: OpeningSceneProps) {
       }}
     >
       <div className="max-w-2xl mx-auto flex flex-col items-center">
-        <p
-          className="animate-gentle-rise font-sans text-[11px] sm:text-xs uppercase tracking-[0.34em] text-[#DFC08B]/90 mb-3"
-          style={{ textShadow: '0 4px 18px rgba(9, 3, 8, 0.9)' }}
-        >
-          For {COPY.openingName}
-        </p>
-
         <h1
           className="animate-gentle-rise font-editorial text-[clamp(2.5rem,6.6vw,4.5rem)] font-normal leading-[1.08] tracking-[0.01em] text-[#F7F1EA] text-balance"
           style={{ textShadow: '0 6px 32px rgba(9, 3, 8, 0.94)' }}

@@ -82,7 +82,7 @@ export function LoveLetterAnimation({
         className="relative z-10 w-full flex flex-col items-center px-5 pt-8 pb-1"
       >
         <div
-          className="relative h-[min(74dvh,700px)] max-w-full aspect-[9/16] rounded-[24px] overflow-hidden border border-[#F0C4D0]/18 bg-[#070306]"
+          className="relative w-[min(calc(100vw-40px),calc(74dvh*9/16),394px)] aspect-[9/16] rounded-[24px] overflow-hidden border border-[#F0C4D0]/18 bg-[#070306]"
           style={{
             boxShadow:
               '0 34px 96px rgba(0, 0, 0, 0.78), 0 0 88px rgba(184, 91, 117, 0.16)',

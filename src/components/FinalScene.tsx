@@ -29,7 +29,7 @@ export function FinalScene() {
       id="finale"
       ref={ref}
       aria-label="Closing"
-      className="relative z-10 w-full flex flex-col items-center justify-center pt-5 pb-12 sm:pb-14 px-6 text-center"
+      className="relative z-10 w-full flex flex-col items-center justify-center pt-5 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))] sm:pb-14 px-6 text-center"
       style={{
         background:
           'linear-gradient(to top, rgba(9, 3, 8, 0.84) 0%, rgba(9, 3, 8, 0.38) 55%, rgba(9, 3, 8, 0.0) 100%)',

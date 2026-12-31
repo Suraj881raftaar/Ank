@@ -51,14 +51,6 @@ export function ConfessionScene({ onReveal }: ConfessionSceneProps) {
       >
         <div className="space-y-3.5 sm:space-y-4 font-editorial">
           <p
-            className={`text-[clamp(2rem,4.8vw,2.9rem)] font-normal leading-[1.2] text-[#DFC08B] transition-all duration-700 ${
-              revealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
-            }`}
-          >
-            {COPY.confessionGreeting}
-          </p>
-
-          <p
             className={`text-[clamp(1.28rem,2.9vw,1.72rem)] font-normal leading-[1.62] text-[#F7F1EA]/92 text-balance max-w-xl mx-auto transition-all duration-700 delay-150 ${
               revealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
             }`}
