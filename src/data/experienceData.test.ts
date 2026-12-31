@@ -17,20 +17,29 @@ test('original preserved media assets are wired locally', () => {
   assert.ok(MULTILINGUAL_LOVE_PHRASES.length >= 20);
 });
 
-test('confession text matches exact Master Directive wording with zero pressure copy', () => {
+test('confession text matches exact new heartfelt letter wording', () => {
   assert.equal(COPY.openingName, 'Ankita');
   assert.equal(COPY.openingButton, 'Begin');
-  assert.equal(COPY.confessionGreeting, 'Ankita,');
+  assert.equal(COPY.confessionOpening, 'I like you.');
+  assert.deepEqual(COPY.confessionParagraphs, [
+    "You don't have to feel the same, and I won't love you any less for it.",
+    "I just think you're too beautiful a soul to leave these words unsaid.",
+    'Maybe God brought you into my life for a reason.',
+    "I don't know what tomorrow holds.",
+    "But if you'd like, we could get to know each other a little more, spend some time together, and see where life takes us.",
+    "There's no pressure and no expectations. I'd just love the chance to discover what this could become, one moment at a time.",
+  ]);
   assert.equal(
-    COPY.confessionBody,
-    "Somewhere between our conversations, little moments and all the things left unsaid, I realised that you've become someone special to me."
+    COPY.confessionClosingPrefix + COPY.confessionClosingHighlight,
+    "So before tomorrow arrives, I just wanted you to know that you've become someone my heart is grateful to have met."
   );
-  assert.equal(COPY.confessionHighlight, "I've fallen for you.");
-  assert.equal(COPY.confessionQuestion, 'Would you like to be more than friends?');
+  assert.equal(COPY.confessionClosingHighlight, 'someone my heart is grateful to have met.');
   assert.equal(COPY.confessionSignature, '— Suraj');
   assert.equal(COPY.closingSignature, 'Suraj.');
-  const allCopy = Object.values(COPY).join(' ').toLowerCase();
-  assert.equal(allCopy.includes('no pressure'), false);
+
+  const allCopy = JSON.stringify(COPY).toLowerCase();
+  assert.equal(allCopy.includes('fallen for you'), false);
+  assert.equal(allCopy.includes('more than friends'), false);
 });
 
 test('getRoseStagePose clamps scroll bounds and adapts smoothly for mobile viewports', () => {

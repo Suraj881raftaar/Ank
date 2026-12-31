@@ -45,11 +45,18 @@ export const COPY = {
   openingButton: 'Begin',
   gardenCaption: 'Every quiet moment, blooming slowly.',
   portraitCaption: 'Every word in every language, still says you.',
-  confessionGreeting: 'Ankita,',
-  confessionBody:
-    "Somewhere between our conversations, little moments and all the things left unsaid, I realised that you've become someone special to me.",
-  confessionHighlight: "I've fallen for you.",
-  confessionQuestion: 'Would you like to be more than friends?',
+  confessionOpening: 'I like you.',
+  confessionParagraphs: [
+    "You don't have to feel the same, and I won't love you any less for it.",
+    "I just think you're too beautiful a soul to leave these words unsaid.",
+    'Maybe God brought you into my life for a reason.',
+    "I don't know what tomorrow holds.",
+    "But if you'd like, we could get to know each other a little more, spend some time together, and see where life takes us.",
+    "There's no pressure and no expectations. I'd just love the chance to discover what this could become, one moment at a time.",
+  ] as const,
+  confessionClosingPrefix:
+    "So before tomorrow arrives, I just wanted you to know that you've become ",
+  confessionClosingHighlight: 'someone my heart is grateful to have met.',
   confessionSignature: '— Suraj',
   closingNote: 'With a little courage and full honesty.',
   closingSignature: 'Suraj.',
