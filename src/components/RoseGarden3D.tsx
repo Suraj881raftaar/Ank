@@ -187,11 +187,20 @@ export default function RoseGarden3D({ bloomSignal, scrollProgressRef }: RoseGar
     backdropPlane.position.set(0, 0.4, -7.2);
     scene.add(backdropPlane);
 
-    // Assemble procedural 3D hero rose & floating petal/bokeh field
+    const lowPower =
+      isSoftwareGl ||
+      (typeof navigator !== 'undefined' &&
+        typeof navigator.hardwareConcurrency === 'number' &&
+        navigator.hardwareConcurrency <= 4);
+
+    // Assemble procedural 3D hero rose, companion garden rosebuds & floating petal/bokeh field
     const rose = createSculptedRose(textures, isSoftwareGl);
     scene.add(rose.root);
+    for (const bud of rose.companions) {
+      scene.add(bud);
+    }
 
-    const petalField = createPetalField(textures);
+    const petalField = createPetalField(textures, lowPower);
     scene.add(petalField.group);
 
     _raycaster.layers.set(1);
@@ -219,6 +228,7 @@ export default function RoseGarden3D({ bloomSignal, scrollProgressRef }: RoseGar
     let bloomImpulse = 0;
     let bloomVel = 0;
     let spinBoost = 0;
+    let lastAutoPulse = 0;
 
     const triggerBloom = (strength = 1) => {
       bloomVel = 3.2 * strength;
@@ -276,8 +286,23 @@ export default function RoseGarden3D({ bloomSignal, scrollProgressRef }: RoseGar
     let disposed = false;
     let frameId = 0;
     let timeoutId = 0;
+    let isTabHidden = typeof document !== 'undefined' ? document.hidden : false;
     const startTime = performance.now();
     let lastTime = startTime;
+
+    const onVisibilityChange = () => {
+      isTabHidden = document.hidden;
+      if (!isTabHidden && !disposed) {
+        lastTime = performance.now();
+        if (!isSoftwareGl && frameId === 0) {
+          frameId = requestAnimationFrame(tick);
+        }
+      } else if (isTabHidden && frameId !== 0) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     const afterDraw = (cb: () => void) => {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -358,6 +383,16 @@ export default function RoseGarden3D({ bloomSignal, scrollProgressRef }: RoseGar
       camera.lookAt(0, 0.1, -0.5);
 
       if (!prefersReduced) {
+        if (elapsed > 2.5 && elapsed - lastAutoPulse > 7.0) {
+          lastAutoPulse = elapsed;
+          triggerBloom(0.68);
+        }
+        for (let i = 0; i < rose.companions.length; i++) {
+          const bud = rose.companions[i];
+          const dir = i === 0 ? 1 : -1;
+          bud.position.y = (i === 0 ? -0.55 : -0.78) + Math.sin(elapsed * 0.6 + i * 2.1) * 0.08;
+          bud.rotation.y += 0.07 * dir * delta;
+        }
         petalField.update(delta, elapsed);
       } else if (elapsed < 0.1) {
         petalField.update(0.016, 0);
@@ -367,7 +402,10 @@ export default function RoseGarden3D({ bloomSignal, scrollProgressRef }: RoseGar
     };
 
     const tick = (now?: number) => {
-      if (disposed) return;
+      if (disposed || isTabHidden) {
+        frameId = 0;
+        return;
+      }
       updateAndRender(now ?? performance.now());
       if (isSoftwareGl) {
         afterDraw(() => tick());
@@ -387,6 +425,7 @@ export default function RoseGarden3D({ bloomSignal, scrollProgressRef }: RoseGar
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('click', onClick);
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       rose.dispose();
       petalField.dispose();

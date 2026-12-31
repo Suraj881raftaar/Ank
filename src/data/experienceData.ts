@@ -5,20 +5,54 @@
  * Uses the exact locally bundled, unmodified uploaded video files.
  */
 
-export const LOVE_LETTER_VIDEO_SRC = '/assets/aistudio/love_letter_ankita__2__a0ccf4c9.mp4';
+export const LOVE_LETTER_VIDEO_SRC = '/media/love_letter_ankita.mp4';
 export const LOVE_LETTER_POSTER_SRC = '/media/love_letter_poster.jpg';
+export const MOSAIC_PORTRAIT_FALLBACK_SRC = '/media/ankita-mosaic-poster.jpg';
+export const ORIGINAL_PORTRAIT_SRC = '/assets/aistudio/ankita_4d5a5fe2.jpg';
+
+export const MULTILINGUAL_LOVE_PHRASES: ReadonlyArray<string> = [
+  'I love you',
+  'मैं तुमसे प्यार करता हूँ',
+  'Te amo',
+  'Je t’aime',
+  'Ti amo',
+  'Ich liebe dich',
+  'Eu te amo',
+  '愛してる',
+  '사랑해',
+  'أحبك',
+  'আমি তোমায় ভালোবাসি',
+  'मी तुझ्यावर प्रेम करतो',
+  'நான் உன்னை காதலிக்கிறேன்',
+  'నేను నిన్ను ప్రేమిస్తున్నాను',
+  'Seni seviyorum',
+  'Я тебя люблю',
+  'Σ’ αγαπώ',
+  'Ik hou van jou',
+  'Kocham cię',
+  'Jag älskar dig',
+  'Aku cinta kamu',
+  'میں تم سے پیار کرتا ہوں',
+  'Nakupenda',
+  'Mahal kita',
+  'Anh yêu em',
+];
 
 export const COPY = {
-  openingTitle: 'A little something for you, Ankita ❤️',
-  openingSubtitle: 'A story made with love, just for you.',
-  openingButton: 'Begin the experience',
-  interludeMessage: 'Every word in every language, still says you.',
-  confessionLines: [
-    'I’ve fallen for you.',
-    'Somewhere between our conversations, little moments and all those ordinary days, I started feeling something more.',
-    'Would you like to be more than friends?',
-  ] as const,
-  finalSignature: 'With a little courage and a lot of honesty — Suraj.',
+  openingName: 'Ankita',
+  openingTitle: 'A little something for you, Ankita',
+  openingSubtitle: 'A quiet story made with warmth and honesty.',
+  openingButton: 'Begin',
+  gardenCaption: 'Every quiet moment, blooming slowly.',
+  portraitCaption: 'Every word in every language, still says you.',
+  confessionGreeting: 'Ankita,',
+  confessionBody:
+    "Somewhere between our conversations, little moments and all the things left unsaid, I realised that you've become someone special to me.",
+  confessionHighlight: "I've fallen for you.",
+  confessionQuestion: 'Would you like to be more than friends?',
+  confessionSignature: '— Suraj',
+  closingNote: 'I wanted you to know how I feel.',
+  closingSignature: 'Suraj.',
 } as const;
 
 export interface RosePose {
@@ -76,27 +110,27 @@ function lerpPose(a: RosePose, b: RosePose, t: number): RosePose {
 
 /**
  * Keyframed rose poses across normalized scroll progress [0..1]:
- * 0.00 — OpeningScene: heroic floating rose right above the opening words
- * 0.36 — LoveLetterAnimation: steps gracefully aside so the exact 9:16 video stays unobstructed
- * 0.68 — Interlude & ConfessionScene: drifts warmly beside the compact quotes sanctuary
- * 1.00 — FinalScene: glides serene and luminous back to center stage
+ * 0.00 — Opening: heroic floating rose above Ankita's name
+ * 0.42 — Love Letter Video: steps gracefully left, keeping exact 9:16 film unobstructed
+ * 0.76 — Quote & Confession: flanks softly left beside the heartfelt letter
+ * 1.00 — Ending: luminous rose framing Suraj's closing signature
  */
 const POSE_KEYS: ReadonlyArray<{ at: number; pose: RosePose }> = [
   {
     at: 0.0,
-    pose: { x: 0.0, y: 0.85, z: -0.35, scale: 1.02, rotX: 0.68, rotZ: -0.10, camZ: 6.4, camY: 0.15, bloom: 0.14, glow: 1.08 },
+    pose: { x: 0.0, y: 0.82, z: -0.35, scale: 1.02, rotX: 0.66, rotZ: -0.10, camZ: 6.4, camY: 0.15, bloom: 0.12, glow: 1.05 },
   },
   {
-    at: 0.36,
-    pose: { x: -3.2, y: 0.18, z: -1.8, scale: 0.86, rotX: 0.60, rotZ: 0.18, camZ: 7.4, camY: 0.0, bloom: 0.22, glow: 0.82 },
+    at: 0.42,
+    pose: { x: -3.2, y: 0.18, z: -1.8, scale: 0.86, rotX: 0.60, rotZ: 0.18, camZ: 7.4, camY: 0.0, bloom: 0.22, glow: 0.84 },
   },
   {
-    at: 0.68,
-    pose: { x: -3.8, y: 0.25, z: -2.2, scale: 0.88, rotX: 0.60, rotZ: 0.14, camZ: 7.5, camY: 0.05, bloom: 0.24, glow: 0.82 },
+    at: 0.76,
+    pose: { x: -3.7, y: 0.24, z: -2.0, scale: 0.88, rotX: 0.60, rotZ: 0.12, camZ: 7.4, camY: 0.05, bloom: 0.26, glow: 0.88 },
   },
   {
     at: 1.0,
-    pose: { x: -3.7, y: 0.35, z: -1.6, scale: 0.94, rotX: 0.60, rotZ: 0.10, camZ: 7.2, camY: 0.08, bloom: 0.30, glow: 0.98 },
+    pose: { x: -3.7, y: 0.34, z: -1.6, scale: 0.94, rotX: 0.60, rotZ: 0.10, camZ: 7.2, camY: 0.08, bloom: 0.32, glow: 1.04 },
   },
 ];
 

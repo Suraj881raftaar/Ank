@@ -13,7 +13,7 @@ export interface RoseAssembly {
   root: THREE.Group;
   hitProxy: THREE.Mesh;
   petals: AnimatedPetal[];
-  dewDrops: THREE.Mesh[];
+  companions: THREE.Group[];
   setBloom: (bloom: number, elapsed: number) => void;
   dispose: () => void;
 }
@@ -239,20 +239,7 @@ export function createSculptedRose(
     metalness: 0.55,
   });
 
-  const dewMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#fff2f5'),
-    roughness: 0.04,
-    metalness: 0.0,
-    transmission: isSoftwareGl ? 0 : 0.92,
-    transparent: true,
-    opacity: isSoftwareGl ? 0.56 : 1.0,
-    ior: 1.33,
-    thickness: 0.16,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.05,
-  });
-
-  materials.push(innerPetalMat, outerPetalMat, stemMat, leafMat, thornMat, stamenMat, dewMat);
+  materials.push(innerPetalMat, outerPetalMat, stemMat, leafMat, thornMat, stamenMat);
 
   // Three graduated rounded rose petal shells
   const petalBudGeo = buildPetalGeometry(0.64, 0.84, 0.30, 0.08);
@@ -276,9 +263,6 @@ export function createSculptedRose(
   const totalPetals = 36;
   const goldenAngle = 2.399963229728653;
   const petals: AnimatedPetal[] = [];
-  const dewDrops: THREE.Mesh[] = [];
-  const dewGeo = new THREE.SphereGeometry(0.036, 10, 10);
-  geometries.push(dewGeo);
 
   for (let i = 0; i < totalPetals; i++) {
     const ratio = i / (totalPetals - 1); // 0 = innermost heart, 1 = outermost guard petal
@@ -427,6 +411,55 @@ export function createSculptedRose(
   hitProxy.layers.set(1);
   root.add(hitProxy);
 
+  // Distant companion rosebuds reusing shared geometries & materials for atmospheric garden depth
+  const buildCompanionBud = (
+    x: number,
+    y: number,
+    z: number,
+    scale: number,
+    tiltX: number,
+    tiltZ: number
+  ): THREE.Group => {
+    const bud = new THREE.Group();
+    bud.position.set(x, y, z);
+    bud.rotation.set(tiltX, 0, tiltZ);
+    bud.scale.setScalar(scale);
+
+    const budHead = new THREE.Group();
+    budHead.position.set(0, 0.36, 0);
+    bud.add(budHead);
+
+    const budPetals = 14;
+    for (let i = 0; i < budPetals; i++) {
+      const r = i / (budPetals - 1);
+      const ring = new THREE.Group();
+      ring.rotation.y = i * goldenAngle;
+      const pv = new THREE.Group();
+      pv.position.set(0, 0.06 - r * 0.08, 0.04 + r * 0.14);
+      pv.rotation.x = -0.14 + Math.pow(r, 1.35) * 0.52;
+      const m = new THREE.Mesh(r < 0.5 ? petalBudGeo : petalMidGeo, r < 0.45 ? innerPetalMat : outerPetalMat);
+      m.scale.setScalar(0.68 + r * 0.24);
+      pv.add(m);
+      ring.add(pv);
+      budHead.add(ring);
+    }
+
+    const budCalyx = new THREE.Mesh(calyxGeo, stemMat);
+    budCalyx.scale.setScalar(0.76);
+    budHead.add(budCalyx);
+
+    const budStem = new THREE.Mesh(stemGeo, stemMat);
+    budStem.scale.set(0.72, 0.85, 0.72);
+    bud.add(budStem);
+
+    return bud;
+  };
+
+  const companions = [
+    buildCompanionBud(-2.95, -0.55, -2.5, 0.62, 0.48, 0.22),
+    buildCompanionBud(3.1, -0.78, -2.9, 0.56, 0.46, -0.24),
+  ];
+
   const setBloom = (bloom: number, elapsed: number) => {
     for (let i = 0; i < petals.length; i++) {
       const p = petals[i];
@@ -439,7 +472,7 @@ export function createSculptedRose(
     root,
     hitProxy,
     petals,
-    dewDrops,
+    companions,
     setBloom,
     dispose: () => {
       for (const g of geometries) g.dispose();

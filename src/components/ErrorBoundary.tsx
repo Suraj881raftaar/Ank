@@ -22,12 +22,12 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#070306] text-[#F8F1EB] flex flex-col items-center justify-center p-6 text-center">
-          <p className="font-editorial text-3xl mb-4">Let’s start this moment again.</p>
+        <div className="min-h-[100dvh] bg-[#090308] text-[#F7F1EA] flex flex-col items-center justify-center p-6 text-center">
+          <p className="font-editorial text-3xl mb-5">Let’s begin this moment again.</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="px-6 py-2.5 rounded-full bg-[#D96488] text-[#F8F1EB] text-sm font-medium cursor-pointer"
+            className="px-7 py-3 rounded-full bg-[#B85B75] hover:bg-[#a64e67] text-[#F7F1EA] text-sm font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DFC08B]"
           >
             Refresh
           </button>

@@ -9,6 +9,7 @@
   color-scheme: dark;
   --midnight: #090308;
   --burgundy: #2a0917;
+  --wine: #4b0d20;
   --dusty-rose: #b85b75;
   --blush: #f0c4d0;
   --champagne: #dfc08b;
@@ -36,6 +37,29 @@ body {
 
 .text-balance {
   text-wrap: balance;
+}
+
+@keyframes gentle-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-gentle-rise {
+  animation: gentle-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-gentle-rise-delay-1 {
+  animation: gentle-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+.animate-gentle-rise-delay-2 {
+  animation: gentle-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
 }
 
 @media (prefers-reduced-motion: reduce) {

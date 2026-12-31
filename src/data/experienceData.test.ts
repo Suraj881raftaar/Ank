@@ -3,27 +3,34 @@ import assert from 'node:assert/strict';
 import {
   COPY,
   LOVE_LETTER_VIDEO_SRC,
+  MOSAIC_PORTRAIT_FALLBACK_SRC,
+  MULTILINGUAL_LOVE_PHRASES,
+  ORIGINAL_PORTRAIT_SRC,
   computeRoseBloomTilt,
   getRoseStagePose,
 } from './experienceData';
 
-test('exact required video path is wired locally', () => {
-  assert.equal(LOVE_LETTER_VIDEO_SRC, '/assets/aistudio/love_letter_ankita__2__a0ccf4c9.mp4');
+test('original preserved media assets are wired locally', () => {
+  assert.equal(LOVE_LETTER_VIDEO_SRC, '/media/love_letter_ankita.mp4');
+  assert.equal(MOSAIC_PORTRAIT_FALLBACK_SRC, '/media/ankita-mosaic-poster.jpg');
+  assert.equal(ORIGINAL_PORTRAIT_SRC, '/assets/aistudio/ankita_4d5a5fe2.jpg');
+  assert.ok(MULTILINGUAL_LOVE_PHRASES.length >= 20);
 });
 
-test('confession text matches exact wording and omits forbidden pressure copy', () => {
-  assert.equal(COPY.openingTitle, 'A little something for you, Ankita ❤️');
-  assert.equal(COPY.openingSubtitle, 'A story made with love, just for you.');
-  assert.equal(COPY.openingButton, 'Begin the experience');
-  assert.equal(COPY.interludeMessage, 'Every word in every language, still says you.');
-  assert.deepEqual(COPY.confessionLines, [
-    'I’ve fallen for you.',
-    'Somewhere between our conversations, little moments and all those ordinary days, I started feeling something more.',
-    'Would you like to be more than friends?',
-  ]);
-  const joined = COPY.confessionLines.join(' ').toLowerCase();
-  assert.equal(joined.includes('no pressure'), false);
-  assert.equal(COPY.finalSignature, 'With a little courage and a lot of honesty — Suraj.');
+test('confession text matches exact Master Directive wording with zero pressure copy', () => {
+  assert.equal(COPY.openingName, 'Ankita');
+  assert.equal(COPY.openingButton, 'Begin');
+  assert.equal(COPY.confessionGreeting, 'Ankita,');
+  assert.equal(
+    COPY.confessionBody,
+    "Somewhere between our conversations, little moments and all the things left unsaid, I realised that you've become someone special to me."
+  );
+  assert.equal(COPY.confessionHighlight, "I've fallen for you.");
+  assert.equal(COPY.confessionQuestion, 'Would you like to be more than friends?');
+  assert.equal(COPY.confessionSignature, '— Suraj');
+  assert.equal(COPY.closingSignature, 'Suraj.');
+  const allCopy = Object.values(COPY).join(' ').toLowerCase();
+  assert.equal(allCopy.includes('no pressure'), false);
 });
 
 test('getRoseStagePose clamps scroll bounds and adapts smoothly for mobile viewports', () => {

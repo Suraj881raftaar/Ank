@@ -68,12 +68,15 @@ function buildFloatingPetalGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
-export function createPetalField(textures: RoseTextureSet): PetalFieldSystem {
+export function createPetalField(
+  textures: RoseTextureSet,
+  lowPower = false
+): PetalFieldSystem {
   const group = new THREE.Group();
   group.name = 'AmbientPetalAndBokehField';
 
   // 1. Instanced tumbling 3D rose petals (lightweight for mid-range Android)
-  const petalCount = 26;
+  const petalCount = lowPower ? 18 : 28;
   const petalGeo = buildFloatingPetalGeometry();
   const petalMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color('#ffffff'),
@@ -124,7 +127,7 @@ export function createPetalField(textures: RoseTextureSet): PetalFieldSystem {
   group.add(petalMesh);
 
   // 2. Soft floating champagne-gold & dusty-rose bokeh particles
-  const dustCount = 96;
+  const dustCount = lowPower ? 64 : 108;
   const dustPositions = new Float32Array(dustCount * 3);
   const dustColors = new Float32Array(dustCount * 3);
   const dustBaseY = new Float32Array(dustCount);

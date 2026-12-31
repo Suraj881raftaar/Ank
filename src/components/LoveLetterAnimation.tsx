@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Maximize2, Pause, Play, RotateCcw } from 'lucide-react';
+import { Loader2, Maximize2, Pause, Play, RotateCcw } from 'lucide-react';
 import {
   COPY,
   LOVE_LETTER_POSTER_SRC,
@@ -7,9 +7,9 @@ import {
 } from '../data/experienceData';
 
 interface LoveLetterAnimationProps {
-  /** Triggered when the viewer clicks Begin so playback starts smoothly without sound */
+  /** Triggered when the viewer clicks Begin so playback starts silently */
   shouldStart: boolean;
-  /** Called when the animation finishes so the experience can gently auto-advance */
+  /** Called when the video finishes so the story can gently glide onward */
   onComplete?: () => void;
   /** Called when the viewer replays so any pending auto-scroll is cancelled */
   onReplay?: () => void;
@@ -23,54 +23,66 @@ export function LoveLetterAnimation({
   const sectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [hasEnded, setHasEnded] = useState(false);
   const [progress, setProgress] = useState(0);
   const [videoFailed, setVideoFailed] = useState(false);
-  const startedOnceRef = useRef(false);
+  const manualPauseRef = useRef(false);
 
-  // Start silently when the user clicks Begin or scrolls the portrait into view
-  useEffect(() => {
+  const attemptSilentPlay = () => {
     const video = videoRef.current;
-    if (!video || !shouldStart || startedOnceRef.current) return;
-    startedOnceRef.current = true;
+    if (!video || manualPauseRef.current) return;
     video.muted = true;
     const p = video.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => setIsPlaying(false));
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        setAutoplayBlocked(false);
+      }).catch(() => {
+        setIsPlaying(false);
+        setAutoplayBlocked(true);
+      });
     }
+  };
+
+  // Start silently right away on mount and when the viewer clicks Begin
+  useEffect(() => {
+    attemptSilentPlay();
   }, [shouldStart]);
 
+  // Also ensure playback starts smoothly as soon as #love-letter scrolls into view
   useEffect(() => {
     const section = sectionRef.current;
-    const video = videoRef.current;
-    if (!section || !video || typeof IntersectionObserver === 'undefined') return;
+    if (!section || typeof IntersectionObserver === 'undefined') return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-        if (entry.isIntersecting && !startedOnceRef.current) {
-          startedOnceRef.current = true;
-          video.muted = true;
-          video.play().catch(() => setIsPlaying(false));
+        const video = videoRef.current;
+        if (entry.isIntersecting && video && video.paused && !hasEnded && !manualPauseRef.current) {
+          attemptSilentPlay();
         }
       },
-      { threshold: 0.45 }
+      { threshold: 0.3 }
     );
     observer.observe(section);
     return () => observer.disconnect();
-  }, []);
+  }, [hasEnded]);
 
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
+    setAutoplayBlocked(false);
     if (video.paused) {
+      manualPauseRef.current = false;
       if (hasEnded) {
         video.currentTime = 0;
         setHasEnded(false);
       }
       video.play().catch(() => setIsPlaying(false));
     } else {
+      manualPauseRef.current = true;
       video.pause();
     }
   };
@@ -79,6 +91,8 @@ export function LoveLetterAnimation({
     const video = videoRef.current;
     if (!video) return;
     onReplay?.();
+    manualPauseRef.current = false;
+    setAutoplayBlocked(false);
     video.currentTime = 0;
     setProgress(0);
     setHasEnded(false);
@@ -98,15 +112,15 @@ export function LoveLetterAnimation({
 
   return (
     <>
+      {/* Scene Two — Original Love Letter Video */}
       <section
         id="love-letter"
         ref={sectionRef}
-        aria-label="Love Letter portrait animation"
-        className="relative z-10 min-h-[100dvh] w-full flex flex-col items-center justify-center px-5 pt-10 pb-8"
+        aria-label="Original Love Letter video"
+        className="relative z-10 min-h-[92dvh] w-full flex flex-col items-center justify-center px-5 pt-10 pb-6"
       >
-        {/* Pure, unobstructed exact 9:16 portrait video — zero overlays or text on the video */}
         <div
-          className="relative h-[min(74dvh,720px)] max-w-full aspect-[9/16] rounded-[24px] overflow-hidden border border-[#F0C4D0]/18 bg-[#070306]"
+          className="relative h-[min(74dvh,700px)] max-w-full aspect-[9/16] rounded-[24px] overflow-hidden border border-[#F0C4D0]/18 bg-[#070306]"
           style={{
             boxShadow:
               '0 34px 96px rgba(0, 0, 0, 0.78), 0 0 88px rgba(184, 91, 117, 0.16)',
@@ -118,12 +132,19 @@ export function LoveLetterAnimation({
               data-testid="love-letter-video"
               src={LOVE_LETTER_VIDEO_SRC}
               poster={LOVE_LETTER_POSTER_SRC}
+              autoPlay
               playsInline
               muted
               preload="auto"
-              aria-label="Love Letter portrait animation"
-              onPlay={() => setIsPlaying(true)}
+              aria-label="Original Love Letter portrait film for Ankita"
+              onPlay={() => {
+                setIsPlaying(true);
+                setAutoplayBlocked(false);
+              }}
               onPause={() => setIsPlaying(false)}
+              onWaiting={() => setIsBuffering(true)}
+              onPlaying={() => setIsBuffering(false)}
+              onCanPlay={() => setIsBuffering(false)}
               onTimeUpdate={(e) => {
                 const v = e.currentTarget;
                 if (v.duration > 0 && Number.isFinite(v.duration)) {
@@ -136,21 +157,34 @@ export function LoveLetterAnimation({
                 setHasEnded(true);
                 onComplete?.();
               }}
-              onError={() => setVideoFailed(true)}
+              onError={() => {
+                setIsBuffering(false);
+                setVideoFailed(true);
+              }}
               onClick={togglePlay}
               className="w-full h-full object-contain bg-[#070306] cursor-pointer"
             />
           ) : (
             <img
               src={LOVE_LETTER_POSTER_SRC}
-              alt="Love Letter portrait still"
-              referrerPolicy="no-referrer"
+              alt="Love Letter portrait film still"
               className="w-full h-full object-contain bg-[#070306]"
             />
           )}
+
+          {/* Accessible buffering feedback only while actively waiting for frames */}
+          {isBuffering && !videoFailed && (
+            <div
+              aria-live="polite"
+              aria-label="Loading video"
+              className="absolute inset-0 flex items-center justify-center bg-[#090308]/35 pointer-events-none"
+            >
+              <Loader2 className="w-7 h-7 text-[#F0C4D0] animate-spin" />
+            </div>
+          )}
         </div>
 
-        {/* Hairline progress & minimal playback controls cleanly BELOW the video */}
+        {/* Hairline progress & accessible playback controls cleanly BELOW the video */}
         <div className="mt-5 w-full max-w-[300px]">
           <div className="w-full h-[2px] rounded-full bg-[#F0C4D0]/16 overflow-hidden">
             <div
@@ -166,7 +200,11 @@ export function LoveLetterAnimation({
               aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
               className="inline-flex items-center justify-center h-10 w-10 rounded-full text-[#CBB5BE] hover:text-[#F7F1EA] hover:bg-[#F0C4D0]/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFC08B]"
             >
-              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 translate-x-[1px]" />}
+              {isPlaying ? (
+                <Pause className="w-4 h-4" />
+              ) : (
+                <Play className="w-4 h-4 translate-x-[1px]" />
+              )}
             </button>
 
             <button
@@ -187,22 +225,33 @@ export function LoveLetterAnimation({
               <Maximize2 className="w-4 h-4" />
             </button>
           </div>
+
+          {/* Gentle user-triggered fallback shown only when browser blocks autoplay */}
+          {autoplayBlocked && !isPlaying && !videoFailed && (
+            <div className="mt-2 text-center">
+              <button
+                type="button"
+                onClick={togglePlay}
+                className="text-xs tracking-wider uppercase text-[#DFC08B] hover:text-[#F7F1EA] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFC08B]"
+              >
+                Tap to play the film
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Dedicated intimate interlude sitting closely right below the portrait animation */}
+      {/* Calm intimate line tying the Love Letter animation directly into the Confession */}
       <section
-        id="interlude"
+        id="rose-garden"
         aria-label="Message after the animation"
-        className="relative z-10 w-full flex items-center justify-center px-6 pt-5 pb-2 text-center"
+        className="relative z-10 w-full flex items-center justify-center px-6 pt-5 pb-3 text-center"
       >
         <p
-          className={`max-w-2xl mx-auto font-editorial italic text-[clamp(1.75rem,4.1vw,2.75rem)] leading-[1.2] text-[#F7F1EA] text-balance transition-all duration-1000 ${
-            hasEnded || progress > 85 ? 'opacity-100 translate-y-0' : 'opacity-95 translate-y-0'
-          }`}
-          style={{ textShadow: '0 6px 32px rgba(9, 3, 8, 0.92)' }}
+          className="max-w-xl font-editorial italic text-[clamp(1.6rem,3.8vw,2.35rem)] leading-[1.24] text-[#F7F1EA] text-balance"
+          style={{ textShadow: '0 6px 28px rgba(9, 3, 8, 0.92)' }}
         >
-          {COPY.interludeMessage}
+          {COPY.portraitCaption}
         </p>
       </section>
     </>

@@ -5,7 +5,7 @@ import { LoveLetterAnimation } from './components/LoveLetterAnimation';
 import { ConfessionScene } from './components/ConfessionScene';
 import { FinalScene } from './components/FinalScene';
 
-// Lazy-load the Three.js scene so typography and video shell mount instantly on mid-range Android
+// Lazy-load the Three.js Rose Garden so initial typography mounts immediately on mid-range Android
 const RoseGarden3D = lazy(() => import('./components/RoseGarden3D'));
 
 function LoveLetterExperience() {
@@ -21,6 +21,10 @@ function LoveLetterExperience() {
     timersRef.current = [];
   }, []);
 
+  const triggerRoseResponse = useCallback(() => {
+    setBloomSignal((n) => n + 1);
+  }, []);
+
   useEffect(() => {
     const updateScroll = () => {
       const maxScroll = Math.max(
@@ -30,21 +34,23 @@ function LoveLetterExperience() {
       scrollProgressRef.current = Math.max(0, Math.min(1, window.scrollY / maxScroll));
     };
 
-    const cancelOnUserScroll = () => {
+    const cancelOnUserInput = () => {
       clearAutoTimers();
     };
 
     updateScroll();
     window.addEventListener('scroll', updateScroll, { passive: true });
     window.addEventListener('resize', updateScroll, { passive: true });
-    window.addEventListener('wheel', cancelOnUserScroll, { passive: true });
-    window.addEventListener('touchstart', cancelOnUserScroll, { passive: true });
+    window.addEventListener('wheel', cancelOnUserInput, { passive: true });
+    window.addEventListener('touchstart', cancelOnUserInput, { passive: true });
+    window.addEventListener('keydown', cancelOnUserInput, { passive: true });
     return () => {
       clearAutoTimers();
       window.removeEventListener('scroll', updateScroll);
       window.removeEventListener('resize', updateScroll);
-      window.removeEventListener('wheel', cancelOnUserScroll);
-      window.removeEventListener('touchstart', cancelOnUserScroll);
+      window.removeEventListener('wheel', cancelOnUserInput);
+      window.removeEventListener('touchstart', cancelOnUserInput);
+      window.removeEventListener('keydown', cancelOnUserInput);
     };
   }, [clearAutoTimers]);
 
@@ -57,30 +63,31 @@ function LoveLetterExperience() {
   const handleBegin = () => {
     clearAutoTimers();
     setHasBegun(true);
-    setBloomSignal((n) => n + 1);
+    triggerRoseResponse();
     smoothScrollTo('love-letter');
   };
 
   const handleAnimationComplete = useCallback(() => {
+    triggerRoseResponse();
     const prefersReduced =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
     clearAutoTimers();
-    // Gently glide down to the unified interlude quote, confession card, and signature
+    // Smoothly auto-glide straight to the Confession & Closing Signature once the video completes
     const toEnding = window.setTimeout(() => {
       window.scrollTo({
         top: document.documentElement.scrollHeight,
         behavior: 'smooth',
       });
-    }, 1000);
+    }, 900);
     timersRef.current.push(toEnding);
-  }, [clearAutoTimers]);
+  }, [clearAutoTimers, triggerRoseResponse]);
 
   return (
     <div className="relative min-h-[100dvh] bg-[#090308] text-[#F7F1EA]">
-      {/* Full-viewport interactive 3D rose, tumbling petals, and glowing bokeh */}
+      {/* Full-viewport interactive 3D rose garden with auto-blooming response */}
       <Suspense
         fallback={
           <div
@@ -99,7 +106,7 @@ function LoveLetterExperience() {
         />
       </Suspense>
 
-      {/* Seamless cinematic scroll journey */}
+      {/* Seamless cinematic story without the duplicate portrait */}
       <main className="relative z-10 w-full">
         <OpeningScene onBegin={handleBegin} />
         <LoveLetterAnimation
@@ -107,7 +114,7 @@ function LoveLetterExperience() {
           onComplete={handleAnimationComplete}
           onReplay={clearAutoTimers}
         />
-        <ConfessionScene />
+        <ConfessionScene onReveal={triggerRoseResponse} />
         <FinalScene />
       </main>
     </div>
